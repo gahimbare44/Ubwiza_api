@@ -1,0 +1,37 @@
+// middleware/requireSpecificApps.js
+const express = require("express")
+const dotenv = require("dotenv")
+const RESPONSE_CODES = require("../constants/RESPONSE_CODES")
+const RESPONSE_STATUS = require("../constants/RESPONSE_STATUS")
+dotenv.config()
+
+const MOBILE_ORIGINS = ["http://10.5.0.2:4100", "mobile-app", "com.mubleco"]; 
+const ONLINE_ORIGINS = [
+  "https://mubleco.inoviastore.inoviatech.com"
+]
+const LOCALE_ORIGINS = process.env.NODE_ENV == "local" ? ["http://localhost:4100", "http://127.0.0.1:6379", "http://10.16.151.33:4200"] : []
+const ALLOWED_ORIGINS = [...ONLINE_ORIGINS, ...LOCALE_ORIGINS, ...MOBILE_ORIGINS]
+
+/**
+ * Middleware sécurisé pour applications web ET mobiles
+ */
+const requireSpecificApps = (req, res, next) => {
+  const requestingOrigin = req.get("Origin");
+  const userAgent = req.get("User-Agent") || "";
+
+  // Autoriser les requêtes sans Origin (apps mobiles) OU avec origine autorisée
+  if (!requestingOrigin || ALLOWED_ORIGINS.includes(requestingOrigin)) {
+    next();
+  } else {
+    return res.status(RESPONSE_CODES.UNAUTHORIZED).json({
+      statusCode: RESPONSE_CODES.UNAUTHORIZED,
+      httpStatus: RESPONSE_STATUS.UNAUTHORIZED,
+      message: "UNAUTHORIZED - Origin not allowed"
+    });
+  }
+}
+
+module.exports = {
+  requireSpecificApps,
+  ALLOWED_ORIGINS
+}

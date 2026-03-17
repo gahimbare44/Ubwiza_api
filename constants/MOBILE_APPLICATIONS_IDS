@@ -1,0 +1,8 @@
+/**
+ * Contient les package name des apps mobiles
+ */
+const MOBILE_APPLICATIONS_IDS = {
+          MUBLECO:  "com.mubleco"
+}
+
+module.exports = MOBILE_APPLICATIONS_IDS
